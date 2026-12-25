@@ -654,7 +654,7 @@ function introUp(e){const I=intro;if(!I||!I.pts.has(e.pointerId))return;I.pts.de
  if(e.type==='pointerup'&&!g.multi&&g.moved<1.2&&now-g.t0<450&&!g.spinning){I.yawVel=0;introTap(cq(e))}}   // 짧게 톡 누른 것만 '누름'으로 인정
 introCv.addEventListener('pointerup',introUp);introCv.addEventListener('pointercancel',introUp);
 function introTap(p){const I=intro;let best=null,bd=1e9;
- for(const h of I.hits){const d=Math.hypot(p[0]-h.x,p[1]-h.y),score=h.n==='moon'?d-1.5:d;if(d<h.r&&score<bd){bd=score;best=h.n}}   // 작은 달은 조금 더 잘 눌리게
+ for(const h of I.hits){const d=Math.hypot(p[0]-h.x,p[1]-h.y),score=h.n==='moon'?d-.6:d;if(d<h.r&&score<bd){bd=score;best=h.n}}   // 작은 달은 조금 더 잘 눌리게
  if(!best){if(I.sel){I.sel=null;setLabel(['태양계','Solar System'])}return}
  I.sel=best;
  if(best==='moon'){setLabel(NAMES[best],'달로 출발!');tone(660,.2);setTimeout(()=>launchIntro('moon'),450);return}
