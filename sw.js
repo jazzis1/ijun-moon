@@ -1,6 +1,6 @@
 // 이준 달탐사 웹 앱: 한 번 열면 모든 파일을 기기에 저장해서 인터넷 없이도 열림.
 // 새 버전을 올리면 VERSION이 바뀌어 다음에 인터넷이 될 때 자동으로 새 파일로 바뀜.
-const VERSION='ijun-moon-20261224-134218';
+const VERSION='ijun-moon-20261225-030117';
 const FILES=[
   "./",
   "hero.png",
