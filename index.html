@@ -223,6 +223,12 @@ main.enet #bNet,main.elight #bLight{display:flex}
 #ebtns #bLight{background:radial-gradient(circle at 35% 30%,#fff3b0,#f0902a)}
 main.edrag #jcv{pointer-events:auto;touch-action:none}
 main.edrag #stick{display:none}
+
+main.eshield #bShield{display:flex}
+#ebtns #bShield{width:14cqw;height:14cqw;font-size:5.2cqw;background:radial-gradient(circle at 35% 30%,#bfe6ff,#2a6fd0);border-color:#fff}
+#ebtns #bShield.cool{filter:grayscale(.8) brightness(.7)}
+#ebtns #bShield.pulse{animation:shieldPulse .35s infinite alternate}
+@keyframes shieldPulse{from{transform:scale(1);box-shadow:0 0 0 #8fd8ff}to{transform:scale(1.12);box-shadow:0 0 3cqw #8fd8ff}}
 </style>
 </head>
 <body>
@@ -282,7 +288,7 @@ main.edrag #stick{display:none}
 </svg>
 </div>
 <canvas id="dark" hidden aria-hidden="true"></canvas>
-<canvas id="jcv" aria-hidden="true"></canvas><div id="jplace"></div><div id="jhint"></div><div id="ebtns"><button id="bUp" aria-label="사다리 올리기">⬆</button><button id="bDown" aria-label="사다리 내리기">⬇</button><button id="bWater" aria-label="물대포">💦<small>물</small></button><button id="bNet" aria-label="그물">🕸<small>그물</small></button><button id="bLight" aria-label="따뜻한 빛">✨<small>빛</small></button></div>
+<canvas id="jcv" aria-hidden="true"></canvas><div id="jplace"></div><div id="jhint"></div><div id="ebtns"><button id="bUp" aria-label="사다리 올리기">⬆</button><button id="bDown" aria-label="사다리 내리기">⬇</button><button id="bWater" aria-label="물대포">💦<small>물</small></button><button id="bNet" aria-label="그물">🕸<small>그물</small></button><button id="bLight" aria-label="따뜻한 빛">✨<small>빛</small></button><button id="bShield" aria-label="방패">🛡<small>방패</small></button></div>
 <div id="stick" role="group" aria-label="탐사차 조이스틱"><span class="arrow up">▲</span><span class="arrow down">▼</span><span class="arrow left">◀</span><span class="arrow right">▶</span><div id="knob"></div></div>
 
 <section id="cover" class="screen"><h1>이준이의 우주 탐험대</h1><button id="go" class="big">출발! ▶</button><div id="gear" role="button" aria-label="아빠 설정 (3초 꾹)"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" pathLength="100"/></svg><span>⚙</span></div></section>
@@ -1048,7 +1054,7 @@ function followUpdate(dt){const k=1-Math.exp(-dt*3);let px=J.p.x,py=J.p.y,pf=J.p
 function folDraws(L,t){for(const f of J.fol)L.push([f.y,()=>f.fn?f.fn(f,t):drawImgK(f.k,f.x,f.y-Math.abs(Math.sin(t*7+f.x*.3))*.6,f.w,f.face||1)])}
 function folBubbles(){for(const f of J.fol)if(f.sayT>0&&f.say)jBubble(f.say,f.x,f.y-f.w*1.05-2)}
 function truckScale(){return .72+(J.p.y-29)/29*.3}
-const btn={water:false,up:false,down:false,net:false,light:false};
+const btn={water:false,up:false,down:false,net:false,light:false,shield:false};
 
 const ERULE={
 1:{ownsPlayer:true,
@@ -1195,8 +1201,8 @@ const UM=[
  guide:'괴물을 실험실에 넣고 ✨ 빛 버튼을 꾹!',
  reward:{art:'monBadge',name:'착한 괴물 배지',kind:'보물',imag:true,stamp:'★ 천왕성 보물 ★',text:'얼음 괴물 셋이 착한 친구가 된 증표',place:'천왕성 실험실',scan:'따뜻한 빛을 받으면 심술이 사르르 녹는대요. 이제 모두 친구!'}},
 {id:3,title:'보스 괴물과 한판!',short:'보스 대결',art:'bossBad',place:'uranus',
- story:'심술쟁이 대장, 보스 괴물이 나타났어!<br>이준 대장, 조수 로봇, 착한 괴물이 함께 출발!',
- guide:'굴러오는 얼음덩이를 피하고 ✨ 빛을 5번 보내자!',
+ story:'아주 아주 센 심술쟁이 대장, 보스 괴물이 나타났어!<br>이준 대장, 조수 로봇, 착한 괴물이 함께 출발!',
+ guide:'얼음을 피하며 ✨ 빛을 50번! "방패!"가 뜨면 🛡 방패!',
  reward:{art:'bossGood',name:'착해진 보스 괴물',kind:'친구',text:'따뜻한 빛을 받고 "미안해" 한 보스',place:'천왕성 얼음 벌판',scan:'사실은 같이 놀 친구가 없어서 심술이 났었대요. 이제 모두의 친구!'}},
 {id:4,title:'열쇠를 찾아라!',short:'열쇠 찾기',art:'cage',place:'uranus',
  story:'얼음 동굴 속 감옥에 착한 외계인들이 갇혀 있어!<br>반짝이는 열쇠 3개가 있어야 열 수 있대.',
@@ -1209,10 +1215,10 @@ const UM=[
 ];
 
 /* 천왕성 그리기 도구 */
-function drawMon(x,y,s,good,t,ph=0,boss=false){const sq=1+.05*Math.sin(t*5+ph);jg.save();jg.translate(x,y);jg.scale(s,s*sq);
+function drawMon(x,y,s,good,t,ph=0,boss=false,col=null){const sq=1+.05*Math.sin(t*5+ph);jg.save();jg.translate(x,y);jg.scale(s,s*sq);
  oval(0,0,3.6,.8,'rgba(20,50,70,.25)');
  jg.beginPath();jg.moveTo(-3.5,-1);jg.lineTo(-3.5,-4.5);jg.lineTo(-2.6,-7.2);jg.lineTo(-1.6,-5.3);jg.lineTo(0,-8);jg.lineTo(1.6,-5.3);jg.lineTo(2.6,-7.2);jg.lineTo(3.5,-4.5);jg.lineTo(3.5,-1);jg.quadraticCurveTo(3.5,0,2.4,0);jg.lineTo(-2.4,0);jg.quadraticCurveTo(-3.5,0,-3.5,-1);jg.closePath();
- jg.fillStyle=good?'#ffe3f0':(boss?'#8fd0ee':'#b7ecfa');jg.fill();jg.strokeStyle=good?'#d47fa6':'#2f7fa0';jg.lineWidth=.3;jg.stroke();
+ jg.fillStyle=good?'#ffe3f0':(col||(boss?'#8fd0ee':'#b7ecfa'));jg.fill();jg.strokeStyle=good?'#d47fa6':'#2f7fa0';jg.lineWidth=.3;jg.stroke();
  oval(-2.2,-4.6,.5,.9,'rgba(255,255,255,.7)');
  jg.lineCap='round';
  if(good){jg.strokeStyle='#5a2a40';jg.lineWidth=.28;for(const ex of [-1.2,1.2]){jg.beginPath();jg.arc(ex,-3.4,.5,Math.PI*1.1,-.1);jg.stroke()}jg.beginPath();jg.arc(0,-2.6,.9,.25,Math.PI-.25);jg.stroke();circ(-2.3,-2.5,.45,'#ff9ec4');circ(2.3,-2.5,.45,'#ff9ec4')}
@@ -1295,27 +1301,71 @@ const URULE={
    rr(L.x-5,L.y-30,10,2.8,1,'#103a55');
    if(J.inLab){rr(L.x-5,L.y-30,10*J.charge,2.8,1,'#ffb347')}}]);
   drawSorted(D);jText('실험실',L.x,L.y-28.6,1.6,'#e8f8ff','#0008');folBubbles()}},
-3:{ownsPlayer:true,light:true,
- progress(){return '✦'.repeat(J.n)+'✧'.repeat(J.total-J.n)},
- hint(){return J.n<J.total?'얼음덩이를 피하면서 ✨ 빛 버튼을 톡!':'보스도 착해졌어!'},
- setup(){J.mode='rover';J.p={x:26,y:42,vx:0,vy:0,face:1};J.total=5;J.balls=[];J.shots=[];J.ballT=2.2;J.shotCool=0;
-  J.fol=[{k:'robot',x:16,y:42,w:6,face:1,say:'삐뽀! 조수 로봇 출동!',sayT:2.4},{fn:monFol,x:10,y:42,w:6,good:true,ph:1,face:1}];
-  J.boss={x:84,y:44,good:false,blush:0,say:'흥! 내 얼음덩이를 받아라~',sayT:2.4,ph:0}},
- update(dt){const p=J.p,B=J.boss;B.sayT-=dt;B.blush=Math.max(0,B.blush-dt);B.y=42+Math.sin(J.t*.6)*8;
-  if(!B.good){J.ballT-=dt;if(J.ballT<=0){J.ballT=rnd(1.7,2.5);J.balls.push({x:B.x-8,y:clamp(p.y+rnd(-5,5),31,56),rot:0});tone(140,.25,'triangle')}}
-  for(let i=J.balls.length-1;i>=0;i--){const b=J.balls[i];b.x-=17*dt;b.rot-=dt*7;if(b.x<-4){J.balls.splice(i,1);continue}
-   if(J.stun<=0&&jd(p.x,p.y,b.x,b.y)<5){J.balls.splice(i,1);jSparks(b.x,b.y-2.4,'#e8f8ff',12);J.stun=.5;p.vx=-8;p.vy=(p.y<b.y?-1:1)*14;tone(300,.12,'triangle');jFlash('콩! 괜찮아, 위아래로 피해 보자!',1.8)}}
-  J.shotCool-=dt;if(tapBtn('light')&&!B.good&&J.shotCool<=0){J.shotCool=.55;J.shots.push({x:p.x+p.face*6,y:p.y-5});tone(880,.1,'sine');tone(1320,.12,'sine',.05)}
-  for(let i=J.shots.length-1;i>=0;i--){const s=J.shots[i],tx=B.x,ty=B.y-9,dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);if(d<4){J.shots.splice(i,1);J.n++;B.blush=1;jSparks(tx,ty,'#ffd28a',16);jHud();
-    if(J.n<J.total){B.say=['앗, 따뜻해!','어? 기분이 좋아져…','헤헤… 간지러워','마음이 말랑말랑해…'][J.n-1];B.sayT=1.6;melody([659,880],.08)}
-    else{B.good=true;B.say='미안해… 우리 같이 놀자!';B.sayT=4;for(const b of J.balls)jSparks(b.x,b.y-2.4,'#e8f8ff',8);J.balls=[];J.shots=[];melody([784,988,1175,1568,2093],.1);J.doneT=4;jFlash('보스 괴물도 착한 친구가 됐어!',4);for(const f of J.fol){f.say='야호!';f.sayT=2}}continue}
-   s.x+=dx/d*40*dt;s.y+=dy/d*40*dt;if(Math.random()<.6)J.parts.push({x:s.x,y:s.y,vx:rnd(-2,2),vy:rnd(-2,2),life:0,max:.35,r:.5,col:'#ffd28a'})}
+3:{ownsPlayer:true,light:true,shield:true,
+ progress(){return '보스 ❤ '+(J.total-J.n)},
+ hint(){return J.n>=J.total?'보스도 착해졌어!':J.sp?'🛡 방패를 꾹!':'얼음 피하고 ✨ 빛을 꾹!'},
+ setup(){J.mode='rover';J.p={x:26,y:42,vx:0,vy:0,face:1};J.total=50;J.balls=[];J.throws=[];J.shots=[];J.ballT=2.4;J.shotCool=0;J.spT=7;J.sp=null;J.hits=0;J.rest=0;J.blink=0;J.rage=0;
+  J.sh={on:false,hold:0,cool:0,shown:''};
+  J.fol=[{k:'robot',x:16,y:42,w:6,face:1,say:'삐뽀! 조수 로봇 출동!',sayT:2.4,shT:3},{fn:monFol,x:10,y:42,w:6,good:true,ph:1,face:1,shT:4.2}];
+  J.boss={x:84,y:44,good:false,blush:0,say:'흥! 나는 아주 아주 세다고!',sayT:2.6,ph:0,mv:0}},
+ hitMe(msg){const p=J.p;if(J.blink>0||J.rest>0)return;J.blink=1.2;J.stun=.45;p.vx=-15;tone(300,.12,'triangle');tone(200,.15,'triangle',.08);J.hits++;
+  if(J.hits>=5){J.hits=0;J.rest=3;J.balls=[];J.throws=[];if(J.sp&&J.sp.st==='charge')J.sp=null;jFlash('잠깐 쉬었다 다시! (보스 체력은 그대로야)',3);J.boss.say='헥헥… 나도 잠깐 쉬자~';J.boss.sayT=2.6}
+  else jFlash(msg||'앗! 괜찮아, 다시 가자!',1.6)},
+ blocked(x,y){jSparks(x,y,'#bfe9ff',16);jSparks(x,y,'#ffffff',8);tone(1320,.12,'square');tone(1760,.15,'triangle',.06);J.blockT=1},
+ update(dt){const p=J.p,B=J.boss,S=J.sh,hp=J.total-J.n;B.sayT-=dt;B.blush=Math.max(0,B.blush-dt);J.blink=Math.max(0,J.blink-dt);J.blockT=Math.max(0,(J.blockT||0)-dt);
+  const rage=B.good?0:hp<=12?2:hp<=25?1:0;
+  if(rage>J.rage){J.rage=rage;B.say=rage===1?'으으~ 화났다! 더 빨리 간다!':'우와아앙! 진짜진짜 화났어!';B.sayT=2.4;tone(150,.4,'sawtooth');jFlash(rage===1?'보스가 화가 나서 더 빨라졌어! 힘내!':'보스가 엄청 화났어! 조금만 더!',2.4)}
+  B.mv+=dt*(.6+rage*.35);B.y=42+Math.sin(B.mv)*8;
+  if(J.rest>0)J.rest-=dt;
+  // 방패: 누르고 있는 동안 (최대 3.5초), 쓰고 나면 3초 쉬기
+  if(S.cool>0){S.cool-=dt;S.on=false}else if(btn.shield){if(!S.on){S.on=true;S.hold=0;tone(660,.1,'sine')}S.hold+=dt;if(S.hold>3.5){S.on=false;S.cool=3}}else if(S.on){S.on=false;S.cool=3}
+  const lab=S.cool>0?Math.ceil(S.cool)+'초':'방패';if(lab!==S.shown){S.shown=lab;const el=$('bShield');el.querySelector('small').textContent=lab;el.classList.toggle('cool',S.cool>0)}
+  $('bShield').classList.toggle('pulse',!!(J.sp&&J.sp.st==='charge'));
+  if(!B.good&&J.rest<=0){
+   // 일반 공격: 굴리기 / 던지기
+   if(!J.sp){J.ballT-=dt;if(J.ballT<=0){J.ballT=[2,1.5,1.15][rage]*rnd(.85,1.15);
+    if(Math.random()<.5){J.balls.push({x:B.x-8,y:clamp(p.y+rnd(-5,5),31,56),rot:0,v:[17,20,23][rage]});tone(140,.25,'triangle')}
+    else{J.throws.push({x0:B.x-5,y0:B.y-16,tx:clamp(p.x+p.vx*.5+rnd(-3,3),10,70),ty:clamp(p.y+rnd(-3,3),31,56),t:0,T:1.2-rage*.1});tone(260,.15,'triangle')}}}
+   // 스페셜: 기 모으기 2초 → 얼음 폭풍
+   if(!J.sp){J.spT-=dt;if(J.spT<=0){J.sp={st:'charge',t:2};B.say='우오오오오!';B.sayT=2;tone(110,1.8,'sawtooth');tone(220,1.8,'sine')}}
+   else if(J.sp.st==='charge'){J.sp.t-=dt;if(Math.random()<.5)J.parts.push({x:B.x+rnd(-9,9),y:B.y-rnd(0,18),vx:0,vy:-rnd(2,5),life:0,max:.6,r:.5,col:'#bfe9ff'});if(J.sp.t<=0){J.sp={st:'storm',x:B.x-8,hit:false};tone(90,.8,'sawtooth');tone(600,.5,'sine',.1)}}
+   else{const w=J.sp,px=w.x;w.x-=42*dt;if(!w.hit&&px>=p.x+4&&w.x<p.x+4){w.hit=true;if(S.on){J.m.blocked(p.x+p.face*8,p.y-4);jFlash('막았다! 방패 최고!',1.8)}else J.m.hitMe('얼음 폭풍에 밀렸어! 다음엔 🛡 방패!')}
+    if(w.x<-12){J.sp=null;J.spT=[rnd(9,12),rnd(8,10),rnd(6.5,8.5)][rage]}}}
+  // 굴러오는 얼음
+  for(let i=J.balls.length-1;i>=0;i--){const b=J.balls[i];b.x-=b.v*dt;b.rot-=dt*7;if(b.x<-4){J.balls.splice(i,1);continue}
+   if(jd(p.x,p.y,b.x,b.y)<5){if(S.on){J.balls.splice(i,1);J.m.blocked(b.x,b.y-2.4)}else if(J.blink<=0){J.balls.splice(i,1);jSparks(b.x,b.y-2.4,'#e8f8ff',12);J.m.hitMe('콩! 괜찮아, 위아래로 피해!')}}}
+  // 던진 얼음 (그림자가 생긴 곳에 떨어짐)
+  for(let i=J.throws.length-1;i>=0;i--){const q=J.throws[i];q.t+=dt;if(q.t<q.T)continue;J.throws.splice(i,1);jSparks(q.tx,q.ty-1,'#e8f8ff',14);tone(120,.25,'triangle');
+   if(jd(p.x,p.y,q.tx,q.ty)<5.5){if(S.on)J.m.blocked(q.tx,q.ty-2);else J.m.hitMe('얼음이 쿵! 그림자를 피해!')}}
+  // 빛 쏘기: 꾹 누르면 계속 (방패 중엔 못 쏨)
+  J.shotCool-=dt;if(btn.light&&!S.on&&!B.good&&J.rest<=0&&J.stun<=0&&J.shotCool<=0){J.shotCool=.7;J.shots.push({x:p.x+p.face*6,y:p.y-5,col:'#ffd28a'});tone(880,.08,'sine')}
+  for(const f of J.fol){f.shT-=dt;if(f.shT<=0){f.shT=rnd(3,4.5);if(!B.good&&J.rest<=0){J.shots.push({x:f.x+3,y:f.y-5,col:f.k?'#9fffe0':'#ffb3d9'});tone(1175,.06,'sine')}}}
+  for(let i=J.shots.length-1;i>=0;i--){const s=J.shots[i],tx=B.x,ty=B.y-9,dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);
+   if(d<4){J.shots.splice(i,1);if(B.good)continue;J.n++;B.blush=.6;jSparks(tx+rnd(-3,3),ty+rnd(-3,3),s.col,6);tone(700+J.n*12,.05,'triangle');jHud();
+    if(J.n%9===0&&J.n<J.total){B.say=['앗, 따뜻해!','간지러워~','어? 기분이 이상해…','마음이 말랑말랑…','안 돼~ 착해지면 안 되는데…'][(J.n/9-1)%5];B.sayT=1.6}
+    if(J.n>=J.total){B.good=true;B.say='미안해… 우리 같이 놀자!';B.sayT=4.5;for(const b of J.balls)jSparks(b.x,b.y-2.4,'#e8f8ff',8);J.balls=[];J.throws=[];J.shots=[];J.sp=null;S.on=false;
+     melody([784,988,1175,1568,2093],.1);J.doneT=4.5;jFlash('해냈다! 보스 괴물도 착한 친구가 됐어!',4.5);for(const f of J.fol){f.say='야호! 이준 대장 최고!';f.sayT=2.5}}continue}
+   s.x+=dx/d*42*dt;s.y+=dy/d*42*dt;if(Math.random()<.5)J.parts.push({x:s.x,y:s.y,vx:rnd(-2,2),vy:rnd(-2,2),life:0,max:.3,r:.45,col:s.col})}
   followUpdate(dt)},
- draw(dt,t){uSky(t);uGround(t);const B=J.boss;
-  const L=[[B.y,()=>{drawMon(B.x,B.y,2.3,B.good,t,0,true);if(B.blush>0&&!B.good){jg.globalAlpha=B.blush;circ(B.x-5.3,B.y-5.7,1.1,'#ff9ec4');circ(B.x+5.3,B.y-5.7,1.1,'#ff9ec4');jg.globalAlpha=1}}]];
-  for(const b of J.balls)L.push([b.y,()=>drawBoulder(b)]);folDraws(L,t);L.push([J.p.y,drawPlayer]);drawSorted(L);
-  for(const s of J.shots)warmOrb(s.x,s.y,1.1);
-  if(B.sayT>0)jBubble(B.say,B.x-4,B.y-25);folBubbles()}},
+ draw(dt,t){uSky(t);uGround(t);const B=J.boss,p=J.p,hp=J.total-J.n,col=B.good?null:['#8fd0ee','#b9a6f0','#ff8a5c'][J.rage];
+  const L=[[B.y,()=>{const ch=J.sp&&J.sp.st==='charge';if(ch){jg.globalAlpha=.5+.3*Math.sin(t*20);const g=jg.createRadialGradient(B.x,B.y-9,0,B.x,B.y-9,16);g.addColorStop(0,'rgba(200,240,255,.9)');g.addColorStop(1,'rgba(120,200,255,0)');jg.fillStyle=g;jg.beginPath();jg.arc(B.x,B.y-9,16,0,Math.PI*2);jg.fill();jg.globalAlpha=1}
+    drawMon(B.x+(ch?Math.sin(t*50)*.4:0),B.y,2.3,B.good,t,0,true,col);if(B.blush>0&&!B.good){jg.globalAlpha=Math.min(1,B.blush*1.6);circ(B.x-5.3,B.y-5.7,1.1,'#ff9ec4');circ(B.x+5.3,B.y-5.7,1.1,'#ff9ec4');jg.globalAlpha=1}}]];
+  for(const b of J.balls)L.push([b.y,()=>drawBoulder(b)]);
+  for(const q of J.throws){const k=q.t/q.T;L.push([q.ty-.1,()=>{oval(q.tx,q.ty,1.2+2.6*k,(1.2+2.6*k)*.4,'rgba(20,60,90,'+(.15+.35*k).toFixed(2)+')')}])}
+  folDraws(L,t);
+  L.push([p.y,()=>{jg.save();if(J.blink>0&&Math.sin(t*35)>0)jg.globalAlpha=.3;drawPlayer();jg.restore();
+   if(J.sh.on){const sx=p.x+p.face*8.5;jg.fillStyle='rgba(110,190,255,.35)';jg.strokeStyle='rgba(200,235,255,.95)';jg.lineWidth=.5;jg.beginPath();jg.ellipse(sx,p.y-4.5,2.4,7,0,0,Math.PI*2);jg.fill();jg.stroke();line(sx-p.face*.6,p.y-9,sx-p.face*.6,p.y,'rgba(255,255,255,.7)',.3)}}]);
+  drawSorted(L);
+  for(const q of J.throws){const k=q.t/q.T,x=q.x0+(q.tx-q.x0)*k,y=q.y0+(q.ty-2.4-q.y0)*k-Math.sin(k*Math.PI)*12;drawBoulder({x,y:y+2.4,rot:-t*6})}
+  if(J.sp&&J.sp.st==='storm'){const x=J.sp.x;const g=jg.createLinearGradient(x-5,0,x+7,0);g.addColorStop(0,'rgba(200,240,255,0)');g.addColorStop(.4,'rgba(220,245,255,.85)');g.addColorStop(1,'rgba(160,220,255,.15)');jg.fillStyle=g;jg.fillRect(x-5,24,12,38.5);
+   for(let k=0;k<14;k++){const yy=26+((k*7.3+t*30)%36),xx=x+Math.sin(k*2.1+t*8)*3;circ(xx,yy,.5,'#fff')}}
+  for(const s of J.shots)warmOrb(s.x,s.y,1);
+  // 보스 체력 막대 (크게)
+  if(!B.good){const bx=46,by=9.8,bw=46,k=hp/J.total;rr(bx-.6,by-.6,bw+1.2,3.6,1.6,'rgba(10,30,50,.85)','#e8f8ff',.3);rr(bx,by,Math.max(.01,bw*k),2.4,1.2,k>.5?'#6fe07a':k>.25?'#ffd23f':'#ff6b6b');
+   jText('보스 '+hp,bx-4.6,by+1.2,1.8,'#ffe083');for(const q of [.5,.25])line(bx+bw*q,by,bx+bw*q,by+2.4,'rgba(255,255,255,.6)',.2)}
+  if(J.sp&&J.sp.st==='charge'&&Math.sin(t*16)>-.5){rr(31,20,38,16,4,'rgba(10,40,80,.82)','#8fd8ff',.6);jText('🛡 방패!',50,28.5,6.5,'#bfe9ff',null);jText('방패 버튼을 꾹 눌러!',50,33.6,2.4,'#ffffff',null)}
+  if(J.blockT>0)jText('막았다!',p.x+p.face*8,p.y-14-(1-J.blockT)*3,3.4,'#ffe083','#0a2a4a');
+  if(B.sayT>0)jBubble(B.say,B.x-4,Math.max(18,B.y-25));folBubbles()}},
 4:{ownsPlayer:true,
  progress(){return '◆'.repeat(J.n)+'◇'.repeat(J.total-J.n)},
  hint(){return J.n<J.total?'반짝이는 열쇠를 찾아 봐!':(J.cage.open?'외계인 친구들이 나왔어!':'얼음 감옥으로 가자!')},
@@ -1382,10 +1432,10 @@ const WD={jupiter:{list:JM,rule:JRULE,key:'jup',name:'목성',all:'목성 탐험
 const wDone=(w,id)=>save[WD[w].key].includes(id);
 function jStart(id,w){w=WD[w]?w:WD[W]?W:'jupiter';ensureAudio();halt();jResize();roverImg();const D=WD[w],m=D.list[id-1];
  J={id,world:w,m:Object.assign(Object.create(D.rule[id]),m),t:0,n:0,total:0,parts:[],goal:null,hintT:0,camX:0,stun:0,ctrlOff:0,on:true,cut:null,doneT:0,fol:[]};
- btn.water=btn.up=btn.down=btn.net=btn.light=false;
- J.m.setup();jSetPlace(m.place);world.classList.add('jplay');world.classList.toggle('ewater',!!J.m.water);world.classList.toggle('eladder',!!J.m.ladder);world.classList.toggle('jtop',!!J.m.hintTop);world.classList.toggle('enet',!!J.m.net);world.classList.toggle('elight',!!J.m.light);world.classList.toggle('edrag',!!J.m.drag);
+ btn.water=btn.up=btn.down=btn.net=btn.light=btn.shield=false;
+ J.m.setup();jSetPlace(m.place);world.classList.add('jplay');world.classList.toggle('ewater',!!J.m.water);world.classList.toggle('eladder',!!J.m.ladder);world.classList.toggle('jtop',!!J.m.hintTop);world.classList.toggle('enet',!!J.m.net);world.classList.toggle('elight',!!J.m.light);world.classList.toggle('edrag',!!J.m.drag);world.classList.toggle('eshield',!!J.m.shield);
  resetStick();jHud();if(!J.cut)jFlash(m.guide,3.2);show('play');tone(440)}
-function jHalt(){if(J)J.on=false;btn.water=btn.up=btn.down=btn.net=btn.light=false;for(const b of document.querySelectorAll('#ebtns button'))b.classList.remove('on');world.classList.remove('jplay','ewater','eladder','jtop','enet','elight','edrag')}
+function jHalt(){if(J)J.on=false;btn.water=btn.up=btn.down=btn.net=btn.light=btn.shield=false;for(const b of document.querySelectorAll('#ebtns button'))b.classList.remove('on','cool','pulse');world.classList.remove('jplay','ewater','eladder','jtop','enet','elight','edrag','eshield')}
 function jCut(dt){const c=J.cut,p=J.p;c.t+=dt;
  if(c.kind==='land'){   // 착륙하려다 땅이 없어서 풍선 비행선으로 변신
   if(c.t<1.4){p.y=-12+(36+12)*ease(c.t/1.4)*.85}else if(c.t<2.5){p.y=29+(c.t-1.4)*5;p.face=Math.sin(c.t*5)>0?1:-1}
@@ -1440,7 +1490,7 @@ function jToMap(){const w=W,D=WD[w];halt();world.classList.toggle('jup',w==='jup
  show('map')}
 function jOpenStory(id){const D=WD[W],m=D.list[id-1];$('storyArt').innerHTML=ART[m.art];$('storyTitle').textContent=D.name+' 임무 '+m.id+' · '+m.title;$('storyText').innerHTML=m.story;$('storyGuide').textContent='할 일: '+m.guide;$('storyGo').onclick=()=>jStart(id,W);show('story')}
 /* 지구 버튼: 꾹 누르고 있는 동안만 켜짐 */
-for(const [id,key] of [['bWater','water'],['bUp','up'],['bDown','down'],['bNet','net'],['bLight','light']]){const el=$(id);
+for(const [id,key] of [['bWater','water'],['bUp','up'],['bDown','down'],['bNet','net'],['bLight','light'],['bShield','shield']]){const el=$(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();btn[key]=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{btn[key]=false;el.classList.remove('on')})}
 
